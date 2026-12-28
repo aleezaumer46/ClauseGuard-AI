@@ -1,0 +1,161 @@
+{
+  "keyword_extraction_baseline": {
+    "name": "Keyword/Regex Retrieval Baseline",
+    "method": "keyword_baseline",
+    "keyword_threshold": 0.6,
+    "val_metrics": {
+      "span_precision": 0.6098,
+      "span_recall": 0.589,
+      "span_f1": 0.5835,
+      "exact_match": 0.511,
+      "no_answer_accuracy": 0.9332,
+      "total_questions": 867,
+      "categories_evaluated": 11
+    },
+    "evaluated_at": "2026-12-26T18:42:28.436961+00:00"
+  },
+  "extraction_model": {
+    "name": "Keyword/Regex Retrieval Baseline (LegalBERT QA not trained yet)",
+    "method": "keyword_baseline",
+    "path": "models/legalbert_qa",
+    "no_answer_threshold": 0.6,
+    "keyword_threshold": 0.6,
+    "status": "legalbert_qa_not_trained_yet"
+  },
+  "baseline_classifier": {
+    "name": "TF-IDF + Logistic Regression",
+    "type": "tfidf_logreg",
+    "path": "models/baseline_classifier",
+    "best_C": 4.0,
+    "max_features": 50000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "class_weight": "balanced",
+    "val_accuracy": 0.8763,
+    "val_macro_f1": 0.8145,
+    "training_date": "2026-12-27T07:47:20.740617+00:00",
+    "training_seconds": 47113.0,
+    "split_sizes": {
+      "train": 60000,
+      "validation": 10000
+    },
+    "grid_results": [
+      {
+        "C": 0.5,
+        "val_accuracy": 0.8562,
+        "val_macro_f1": 0.7867,
+        "val_weighted_f1": 0.8527
+      },
+      {
+        "C": 1.0,
+        "val_accuracy": 0.8637,
+        "val_macro_f1": 0.7963,
+        "val_weighted_f1": 0.86
+      },
+      {
+        "C": 2.0,
+        "val_accuracy": 0.8704,
+        "val_macro_f1": 0.8051,
+        "val_weighted_f1": 0.8668
+      },
+      {
+        "C": 4.0,
+        "val_accuracy": 0.8763,
+        "val_macro_f1": 0.8145,
+        "val_weighted_f1": 0.8731
+      }
+    ]
+  },
+  "rubric_version": "1.0.0-frozen",
+  "seed": 42,
+  "serving_classifier": {
+    "type": "tfidf_logreg",
+    "name": "TF-IDF + Logistic Regression",
+    "path": "models/baseline_classifier",
+    "val_macro_f1": 0.8145,
+    "val_accuracy": 0.8763,
+    "selected_by": "validation_macro_f1"
+  },
+  "deep_classifier": {
+    "name": "PyTorch BiLSTM (CPU fallback)",
+    "type": "bilstm",
+    "path": "models/bilstm_classifier",
+    "substitution_reason": "No CUDA GPU detected locally; per Section 7.2, a documented PyTorch BiLSTM classifier was trained in place of LegalBERT fine-tuning. Run this script on a GPU (Colab/Kaggle) to fine-tune nlpaueb/legal-bert-base-uncased.",
+    "val_accuracy": 0.8157,
+    "val_macro_f1": 0.7149,
+    "epochs_run": 6,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.7379,
+        "val_accuracy": 0.672,
+        "val_macro_f1": 0.5036
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.3771,
+        "val_accuracy": 0.7527,
+        "val_macro_f1": 0.6136
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.0691,
+        "val_accuracy": 0.7823,
+        "val_macro_f1": 0.6718
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.928,
+        "val_accuracy": 0.7956,
+        "val_macro_f1": 0.6903
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.8323,
+        "val_accuracy": 0.8057,
+        "val_macro_f1": 0.7028
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.7707,
+        "val_accuracy": 0.8157,
+        "val_macro_f1": 0.7149
+      }
+    ],
+    "training_date": "2026-12-27T08:43:13.206310+00:00",
+    "training_seconds": 564.6,
+    "split_sizes": {
+      "train": 60000,
+      "validation": 10000
+    }
+  },
+  "test_headline_metrics": {
+    "classification": {
+      "tfidf_baseline": {
+        "accuracy": 0.8739,
+        "macro_f1": 0.8213,
+        "weighted_f1": 0.8699
+      },
+      "bilstm_fallback": {
+        "accuracy": 0.8061,
+        "macro_f1": 0.7103,
+        "weighted_f1": 0.7999
+      }
+    },
+    "extraction": {
+      "keyword_baseline": {
+        "span_precision": 0.7759,
+        "span_recall": 0.7568,
+        "span_f1": 0.7585,
+        "exact_match": 0.7005,
+        "no_answer_accuracy": 0.9598,
+        "total_questions": 1122,
+        "categories_evaluated": 11
+      },
+      "legalbert_qa": null
+    },
+    "risk_rubric_accuracy": 0.84
+  }
+}

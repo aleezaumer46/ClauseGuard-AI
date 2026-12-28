@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Model Performance — ClauseGuard{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Model Performance &amp; Real Held-Out Metrics</h1>
+    <p>
+      Every metric on this page is read directly from <code>results/evaluation_metrics.json</code>
+      and <code>results/dataset_audit.json</code> generated from locked test splits.
+      No placeholder or synthetic numbers appear anywhere.
+    </p>
+  </div>
+
+  <section class="card">
+    <h2>Models Currently Served by This App</h2>
+    <div class="grid-2">
+      <div class="stat-card">
+        <div class="stat-label">Serving Classifier</div>
+        <div class="stat-value" style="font-size:1.1rem;">
+          {% if classifier_ready %}{{ classifier_name }}{% else %}Model not trained yet{% endif %}
+        </div>
+        <div class="stat-sub">Selected by highest validation Macro F1 (Section 7.7)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Serving Extraction Method</div>
+        <div class="stat-value" style="font-size:1.1rem;">{{ extraction_name }}</div>
+        <div class="stat-sub">
+          {% if extraction_method == 'legalbert_qa' %}
+            Fine-tuned LegalBERT QA (sliding window 512 / 128 stride)
+          {% else %}
+            Transparent keyword/regex baseline (LegalBERT QA not trained locally — requires GPU)
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if not metrics %}
+    <div class="alert alert-warning">
+      <strong>Evaluation not run yet.</strong> <code>results/evaluation_metrics.json</code> does not exist yet.
+      Run: <code>python -m training.evaluate</code> after training models.
+    </div>
+  {% else %}
+    <!-- Classification Comparison -->
+    <section class="card">
+      <h2>1. Clause Classification (Locked LEDGAR Test Set)</h2>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Test Size</th>
+              <th>Accuracy</th>
+              <th>Macro F1 (Primary)</th>
+              <th>Weighted F1</th>
+              <th>Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for key, m in metrics.classification.items() %}
+              <tr>
+                <td><strong>{{ m.name }}</strong></td>
+                <td>{{ "{:,}".format(m.test_size) }}</td>
+                <td>{{ "%.4f"|format(m.accuracy) }}</td>
+                <td><strong>{{ "%.4f"|format(m.macro_f1) }}</strong></td>
+                <td>{{ "%.4f"|format(m.weighted_f1) }}</td>
+                <td>{{ "{:,}".format(m.num_errors) }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="muted">No classification model evaluated yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% set primary_clf = metrics.classification.get('legalbert') or metrics.classification.get('bilstm_fallback') or metrics.classification.get('tfidf_baseline') %}
+      {% if primary_clf %}
+        <h3>Top-20 Most Frequent Labels — {{ primary_clf.name }}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provision Label</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in primary_clf.top_20_per_class %}
+                <tr>
+                  <td><strong>{{ row.label }}</strong></td>
+                  <td>{{ "%.4f"|format(row.precision) }}</td>
+                  <td>{{ "%.4f"|format(row.recall) }}</td>
+                  <td>{{ "%.4f"|format(row.f1) }}</td>
+                  <td>{{ row.support }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Extraction Comparison -->
+    <section class="card">
+      <h2>2. Risk-Clause Extraction (12 CUAD Categories — Locked Test Contracts)</h2>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Span P</th>
+              <th>Span R</th>
+              <th>Span F1</th>
+              <th>Exact Match</th>
+              <th>No-Answer Acc</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set kw = metrics.extraction.keyword_baseline %}
+            {% if kw %}
+              <tr>
+                <td><strong>{{ kw.name }}</strong></td>
+                <td>{{ "%.4f"|format(kw.overall.span_precision) }}</td>
+                <td>{{ "%.4f"|format(kw.overall.span_recall) }}</td>
+                <td><strong>{{ "%.4f"|format(kw.overall.span_f1) }}</strong></td>
+                <td>{{ "%.4f"|format(kw.overall.exact_match) }}</td>
+                <td>{{ "%.4f"|format(kw.overall.no_answer_accuracy) }}</td>
+              </tr>
+            {% endif %}
+            {% set qa = metrics.extraction.legalbert_qa %}
+            {% if qa %}
+              <tr>
+                <td><strong>{{ qa.name }}</strong></td>
+                <td>{{ "%.4f"|format(qa.overall.span_precision) }}</td>
+                <td>{{ "%.4f"|format(qa.overall.span_recall) }}</td>
+                <td><strong>{{ "%.4f"|format(qa.overall.span_f1) }}</strong></td>
+                <td>{{ "%.4f"|format(qa.overall.exact_match) }}</td>
+                <td>{{ "%.4f"|format(qa.overall.no_answer_accuracy) }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td><strong>LegalBERT QA</strong></td>
+                <td colspan="5" class="muted">
+                  Model not trained yet (requires GPU). Run <code>python -m training.train_extraction</code> on Colab/Kaggle to fine-tune.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      {% set active_ext = qa or kw %}
+      {% if active_ext %}
+        <h3>Per-Category Results — {{ active_ext.name }}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CUAD Category</th>
+                <th>P</th>
+                <th>R</th>
+                <th>F1</th>
+                <th>Exact Match</th>
+                <th>No-Answer Acc</th>
+                <th>Answerable / Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat, row in active_ext.per_category.items() %}
+                <tr>
+                  <td><strong>{{ cat }}</strong></td>
+                  {% if row.precision is none %}
+                    <td colspan="6" class="muted">N/A — {{ row.note }}</td>
+                  {% else %}
+                    <td>{{ "%.4f"|format(row.precision) }}</td>
+                    <td>{{ "%.4f"|format(row.recall) }}</td>
+                    <td>{{ "%.4f"|format(row.f1) }}</td>
+                    <td>{{ "%.4f"|format(row.exact_match) }}</td>
+                    <td>{{ "%.4f"|format(row.no_answer_accuracy) }}</td>
+                    <td>{{ row.support_answerable }} / {{ row.support_total }}</td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Risk Rubric Evaluation -->
+    <section class="card">
+      <h2>3. Frozen Risk Rubric Evaluation (<code>data/risk_test.csv</code>)</h2>
+      {% set rr = metrics.risk_rubric %}
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="stat-card">
+          <div class="stat-label">Rubric Accuracy</div>
+          <div class="stat-value">{{ "%.1f%%"|format(rr.accuracy * 100) }}</div>
+          <div class="stat-sub">{{ rr.total_clauses }} curated clauses</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Macro F1</div>
+          <div class="stat-value">{{ "%.4f"|format(rr.macro_f1) }}</div>
+          <div class="stat-sub">Across Low / Medium / High</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Expected Signal Recall</div>
+          <div class="stat-value">{{ "%.1f%%"|format(rr.expected_signal_recall * 100) }}</div>
+          <div class="stat-sub">{{ rr.expected_signals_hit }} / {{ rr.expected_signals_total }} signals</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Low False-Signal Rate</div>
+          <div class="stat-value">{{ "%.1f%%"|format(rr.low_clause_false_signal_rate * 100) }}</div>
+          <div class="stat-sub">{{ rr.low_clauses_with_positive_signal }} / {{ rr.low_clauses_total }} Low clauses</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Risk Level</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+          <tbody>
+            {% for lvl in ('Low', 'Medium', 'High') %}
+              {% set lv = rr.per_level[lvl] %}
+              <tr>
+                <td><span class="badge badge-{{ lvl|lower }}">{{ lvl }}</span></td>
+                <td>{{ "%.4f"|format(lv.precision) }}</td>
+                <td>{{ "%.4f"|format(lv.recall) }}</td>
+                <td>{{ "%.4f"|format(lv.f1) }}</td>
+                <td>{{ lv.support }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Dataset Audit Summary -->
+  <section class="card">
+    <h2>4. Dataset Audit Summary</h2>
+    {% if not audit %}
+      <p class="muted">Dataset audit not generated yet. Run <code>python -m training.audit_datasets</code>.</p>
+    {% else %}
+      <div class="grid-2">
+        <div>
+          <h3>LEDGAR (LexGLUE)</h3>
+          <p class="muted">
+            Splits: Train {{ "{:,}".format(audit.ledgar.split_sizes.train) }} /
+            Val {{ "{:,}".format(audit.ledgar.split_sizes.validation) }} /
+            Test {{ "{:,}".format(audit.ledgar.split_sizes.test) }}<br>
+            Labels: {{ audit.ledgar.num_labels }} &bull;
+            Avg length: {{ audit.ledgar.avg_clause_words }} words ({{ audit.ledgar.avg_clause_chars }} chars)<br>
+            Approx &gt;400-word truncation rate: {{ "%.2f%%"|format(audit.ledgar.approx_truncation_rate_512tok * 100) }}
+          </p>
+        </div>
+        <div>
+          <h3>CUAD v1 (12 Categories, CC BY 4.0)</h3>
+          <p class="muted">
+            Contracts: Train {{ audit.cuad.contract_counts.train }} /
+            Val {{ audit.cuad.contract_counts.validation }} /
+            Test {{ audit.cuad.contract_counts.test }}
+            (Disjoint: <strong>{{ audit.cuad.splits_disjoint }}</strong>)<br>
+            Answer spans (12 categories): {{ "{:,}".format(audit.cuad.total_answer_spans_12_categories) }}
+            &bull; Avg span: {{ audit.cuad.avg_answer_span_chars }} chars<br>
+            Segmentation check (5 test contracts):
+            {{ audit.cuad.segmentation_check_5_test_contracts.spans_inside_single_segment }} /
+            {{ audit.cuad.segmentation_check_5_test_contracts.gold_spans_checked }}
+            ({{ audit.cuad.segmentation_check_5_test_contracts.containment_pct }}% contained in a single segment)
+          </p>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Error Analysis Summary -->
+  {% if error_analysis_md %}
+    <section class="card">
+      <h2>5. Error Analysis (<code>results/error_analysis.md</code>)</h2>
+      <pre style="background:var(--surface-muted);color:var(--text);border:1px solid var(--border);white-space:pre-wrap;max-height:460px;overflow-y:auto;">{{ error_analysis_md }}</pre>
+    </section>
+  {% endif %}
+{% endblock %}

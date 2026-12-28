@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Bulk Analysis — ClauseGuard{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Bulk Contract &amp; Clause Analysis</h1>
+    <p>
+      Upload multiple UTF-8 <code>.txt</code> files (or a single TXT using delimiter <code>{{ delimiter }}</code>)
+      or a UTF-8 <code>.csv</code> file (BOM accepted). Limits are enforced before processing begins:
+      max <strong>{{ max_upload_mb }} MB</strong> total, max <strong>{{ max_contracts }} contracts</strong>
+      or <strong>{{ max_clauses }} clauses</strong>.
+    </p>
+  </div>
+
+  <section class="card">
+    <form id="bulk-form">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="bulk-mode">Analysis Mode</label>
+          <select id="bulk-mode" name="mode">
+            <option value="contract">Contracts (max {{ max_contracts }} items — full pipeline)</option>
+            <option value="clause">Single Clauses (max {{ max_clauses }} items — fast batch)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="bulk-text-col">CSV Text Column (optional)</label>
+          <input type="text" id="bulk-text-col" name="text_column" placeholder="Auto-detects text / contract / clause">
+        </div>
+      </div>
+
+      <div class="file-row" style="margin-top:16px;">
+        <div>
+          <label class="field-label" for="bulk-files" style="margin-bottom:4px;">Select TXT or CSV File(s)</label>
+          <input type="file" id="bulk-files" name="files" accept=".txt,.csv,text/plain,text/csv" multiple>
+        </div>
+        <div class="muted">Empty rows/items are preserved in output with status <code>skipped_empty</code></div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit" id="bulk-submit" class="btn btn-primary">Run Bulk Analysis</button>
+      </div>
+    </form>
+
+    <div id="bulk-loading" class="loading-bar" role="status">
+      <div class="spinner"></div>
+      <span>Processing batch locally in memory...</span>
+    </div>
+    <div id="bulk-error" class="alert alert-error hidden" style="margin-top:14px;"></div>
+  </section>
+
+  <section id="bulk-results" class="hidden">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <h2 style="margin:0;">Batch Summary</h2>
+        <div class="button-row" style="margin-top:0;">
+          <button type="button" id="bulk-export-json" class="btn btn-secondary btn-sm">Download JSON</button>
+          <button type="button" id="bulk-export-csv" class="btn btn-primary btn-sm">Download CSV</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">Total Items</div>
+          <div class="stat-value" id="b-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Processed</div>
+          <div class="stat-value" style="color:var(--accent);" id="b-processed">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Skipped (Empty)</div>
+          <div class="stat-value" style="color:var(--text-muted);" id="b-skipped">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Risk Distribution</h2>
+        <div id="chart-risk-dist"></div>
+      </div>
+      <div class="card">
+        <h2>Most Frequent Clause Types</h2>
+        <div id="chart-clause-types"></div>
+      </div>
+      <div class="card">
+        <h2>Most Frequent Fired Risk Signals</h2>
+        <div id="chart-risk-signals"></div>
+      </div>
+      <div class="card">
+        <h2>Missing CUAD Category Frequency</h2>
+        <div id="chart-missing-cats"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Per-Item Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Document / Row ID</th>
+              <th>Status</th>
+              <th>Risk Level</th>
+              <th>Clauses</th>
+              <th>Summary / Top Reasons</th>
+            </tr>
+          </thead>
+          <tbody id="bulk-items-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

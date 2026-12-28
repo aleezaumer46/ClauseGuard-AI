@@ -1,0 +1,126 @@
+id,clause_text,clause_type,expected_level,expected_signals,notes
+R001,"The Consultant shall indemnify and hold harmless the Company from any and all claims, damages, losses, and expenses, without limitation.",Indemnification,High,broad_indemnity|unlimited_scope,Broad uncapped indemnity (Appendix A style)
+R002,"This Agreement shall automatically renew for successive five-year terms unless terminated by the Company in its sole discretion.",Renewal Term,High,auto_renewal|long_renewal_term|sole_discretion,Auto-renewal + 5yr lock-in + sole discretion (Appendix A style)
+R003,"Contractor's liability for breach of confidentiality or intellectual property obligations shall be uncapped and unlimited in amount.",Uncapped Liability,High,unlimited_scope,Explicit uncapped liability
+R004,"The Vendor accepts unlimited liability for any and all direct or indirect damages arising under this Agreement.",Uncapped Liability,High,unlimited_scope,Unlimited liability clause
+R005,"Employee shall not compete with the Company worldwide for a period of three years following termination.",Non-Compete,High,worldwide_restriction,Worldwide non-compete
+R006,"Consultant shall not engage in any competing business worldwide and waives any right to challenge this restriction.",Non-Compete,High,worldwide_restriction|waiver_clause,Worldwide non-compete with waiver
+R007,"Company may terminate this Agreement at any time without cause and without notice in its sole discretion.",Termination For Convenience,High,at_any_time|without_cause|without_notice|sole_discretion,Unilateral immediate termination
+R008,"Provider hereby grants Customer a perpetual, irrevocable, worldwide assignment of all intellectual property created hereunder.",IP Ownership Assignment,High,perpetual_irrevocable|worldwide_restriction,Broad perpetual worldwide IP assignment
+R009,"All deliverables and inventions shall belong to Client in perpetuity, and Developer waives all moral rights therein.",IP Ownership Assignment,High,perpetual_irrevocable|waiver_clause,Perpetual IP assignment with waiver
+R010,"Supplier shall indemnify and hold harmless Buyer against any and all third-party claims arising from the goods.",Indemnification,High,broad_indemnity|unlimited_scope,Broad hold-harmless indemnity
+R011,"In the event of late delivery, Supplier shall pay liquidated damages equal to fifty thousand dollars, without limitation.",Payments,High,liquidated_damages|unlimited_scope,Penalty plus unlimited scope
+R012,"Provider may unilaterally modify pricing at any time in its sole discretion without notice to Customer.",Fees,High,unilateral|at_any_time|sole_discretion|without_notice,Unilateral price hike authority
+R013,"This Agreement shall automatically renew for successive three-year periods unless either party gives 120 days prior written notice.",Renewal Term,High,auto_renewal|long_renewal_term|long_notice_window,Long auto-renewal with >90 day notice
+R014,"Each party waives all right to a waiver of jury trial and submits exclusively to binding arbitration in a foreign seat.",Dispute Resolution,High,waiver_clause|binding_arbitration,Jury waiver plus binding arbitration
+R015,"Failure to pay any invoice shall incur a late fee of 3% per month plus liquidated damages of ten percent of the contract value.",Payments,High,high_late_fee|liquidated_damages,High late fee plus liquidated damages
+R016,"Client may cancel any purchase order without cause and without notice at any time.",Termination For Convenience,High,without_cause|without_notice|at_any_time,Immediate cancellation without notice
+R017,"Partner agrees to exclusive dealing worldwide for five years and may not work with any other supplier in its sole discretion.",Exclusivity,High,worldwide_restriction|sole_discretion,Worldwide exclusivity with sole discretion
+R018,"If Supplier offers better pricing to any other buyer, Customer shall automatically receive that price in its sole discretion and without limitation.",Most Favored Nation,High,sole_discretion|unlimited_scope,One-sided uncapped MFN
+R019,"Upon any Change Of Control, the Company may terminate this Agreement immediately without notice and without cause.",Change Of Control,High,without_notice|without_cause,Hair-trigger CoC termination
+R020,"Contractor may not assign this Agreement under any circumstances, while Company may assign freely in its sole discretion.",Anti-Assignment,High,sole_discretion,Asymmetric anti-assignment
+R021,"Vendor grants Client a perpetual, irrevocable license and waives all claims regarding future derivative works.",Licenses,High,perpetual_irrevocable|waiver_clause,Perpetual irrevocable license with waiver
+R022,"Seller's liability for data breaches is uncapped and Seller shall indemnify and hold harmless Buyer for any and all costs.",Indemnification,High,unlimited_scope|broad_indemnity,Broad uncapped data-breach indemnity
+R023,"The Company may unilaterally amend the terms of this confidentiality obligation at any time without notice.",Confidentiality,High,unilateral|at_any_time|without_notice,Unilateral confidentiality change
+R024,"Licensee agrees not to compete with Licensor worldwide and acknowledges liquidated damages shall apply upon breach.",Non-Compete,High,worldwide_restriction|liquidated_damages,Worldwide non-compete with penalty
+R025,"This Agreement shall automatically renew for successive four-year terms unless terminated by Licensor without cause.",Renewal Term,High,auto_renewal|long_renewal_term|without_cause,Four-year auto-renewal without cause
+R026,"Any dispute must be resolved by binding arbitration, and Party B waives any right to seek injunctive relief without notice.",Arbitration,High,binding_arbitration|waiver_clause|without_notice,Arbitration plus broad waiver
+R027,"Contractor agrees to assign all background and foreground intellectual property in perpetuity without limitation.",IP Ownership Assignment,High,perpetual_irrevocable|unlimited_scope,Uncapped perpetual IP assignment
+R028,"Company retains the right to audit Supplier's facilities at any time without notice in its sole discretion.",Audits,High,at_any_time|without_notice|sole_discretion,Unrestricted surprise audit rights
+R029,"Termination for convenience may be exercised by Buyer without cause upon zero days notice, and Seller waives termination fees.",Termination For Convenience,High,without_cause|waiver_clause,One-sided exit waiving termination fees
+R030,"Liability for gross negligence, IP infringement, or breach of exclusivity shall remain uncapped with no cap on liability.",Uncapped Liability,High,unlimited_scope,Multiple uncapped carve-outs
+R031,"Distributor shall indemnify and hold harmless Manufacturer from any and all losses, including punitive damages without limitation.",Indemnification,High,broad_indemnity|unlimited_scope,Indemnity including punitive damages
+R032,"Overdue amounts accrue a late fee of 24% per annum and the Vendor may suspend all services without notice and in its sole discretion.",Fees,High,high_late_fee|without_notice|sole_discretion,High annual late fee + immediate suspension
+R033,"The exclusive supply commitment renews automatically for five-year terms unless canceled with 180 days notice.",Exclusivity,High,auto_renewal|long_renewal_term|long_notice_window,Five-year auto-renewing exclusivity
+R034,"Party A may unilaterally reassign all obligations and waive any cure period required under this Agreement.",Anti-Assignment,High,unilateral|waiver_clause,Unilateral assignment plus waiver
+R035,"Licensor irrevocably assigns all inventions and grants worldwide rights to exploit them in perpetuity.",IP Ownership Assignment,High,perpetual_irrevocable|worldwide_restriction,Irrevocable worldwide IP transfer
+R036,"Upon breach of warranty, Customer is entitled to liquidated damages and unlimited consequential recovery.",Warranties,High,liquidated_damages|unlimited_scope,Warranty breach penalty plus unlimited recovery
+R037,"Customer agrees that any indemnity obligation owed by Customer shall cover any and all claims without limitation.",Indemnification,High,unlimited_scope,Broad uncapped customer indemnity
+R038,"This contract automatically renews indefinitely in perpetuity unless cancelled by the Company in its sole discretion.",Renewal Term,High,auto_renewal|perpetual_irrevocable|sole_discretion,Evergreen perpetual auto-renewal
+R039,"Each party shall be restricted from competing within the assigned territory for twelve months after termination.",Non-Compete,Medium,mutual_balance,Balanced regional non-compete
+R040,"Provider shall assign custom deliverables created specifically under this statement of work to Client upon full payment.",IP Ownership Assignment,Medium,,Scoped IP assignment excluding background IP
+R041,"Party A shall indemnify Party B against third-party copyright infringement claims directly caused by Party A's software.",Indemnification,Medium,,Targeted third-party IP indemnity
+R042,"Client may terminate this Agreement upon thirty days prior written notice without cause.",Termination For Convenience,Medium,without_cause,Notice-based termination for convenience
+R043,"Supplier appoints Distributor as its exclusive reseller within the northern province during the initial term.",Exclusivity,Medium,,Regional exclusivity during initial term
+R044,"Vendor agrees to notify Customer if any comparable enterprise customer receives lower unit pricing on identical volumes.",Most Favored Nation,Medium,,Standard MFN clause
+R045,"Either party undergoing a Change Of Control shall notify the other party in writing within thirty days.",Change Of Control,Medium,,Notice-only CoC clause
+R046,"This Agreement shall automatically renew for successive one-year terms unless either party gives thirty days notice.",Renewal Term,Medium,auto_renewal,One-year auto-renewal with short notice
+R047,"Neither party may assign this Agreement without prior written consent, except to an affiliate in connection with a merger.",Anti-Assignment,Medium,,Balanced anti-assignment with carve-out
+R048,"All disputes arising out of this Agreement shall be finally resolved by binding arbitration under ICC rules.",Dispute Resolution,Medium,binding_arbitration,Standard binding arbitration
+R049,"Overdue invoices shall bear a late fee of 2% per month until paid in full.",Payments,Medium,high_late_fee,Late fee above 1.5%/month threshold
+R050,"To opt out of renewal, Customer must deliver written notice at least 120 days prior to expiration.",Term,Medium,long_notice_window,Long opt-out notice window
+R051,"Company may suspend non-essential beta features at any time upon reasonable effort to inform Customer.",Term,Medium,at_any_time,Beta suspension timing
+R052,"Licensee grants Licensor a perpetual license to display aggregate anonymized usage statistics.",Licenses,Medium,perpetual_irrevocable,Perpetual license for anonymized stats
+R053,"Seller may unilaterally update its internal security documentation to reflect industry best practices.",Modifications,Medium,unilateral,Unilateral doc update
+R054,"Payment delays exceeding sixty days may result in liquidated damages equal to five percent of the delayed milestone.",Payments,Medium,liquidated_damages,Moderate liquidated damages clause
+R055,"The Company may adjust optional add-on pricing in its sole discretion upon the next annual billing cycle.",Fees,Medium,sole_discretion,Sole discretion on optional add-ons
+R056,"Each party waives any right to consequential or indirect damages arising from ordinary contract breach.",Waivers,Medium,waiver_clause,Mutual consequential damages waiver
+R057,"Client may terminate immediately without notice if Vendor suffers an insolvency or bankruptcy proceeding.",Termination,Medium,without_notice,Termination without notice for insolvency
+R058,"Developer shall not solicit employees of Client for a period of eighteen months after project completion.",Non-Solicitation,Medium,,Standard non-solicitation clause
+R059,"The vendor agrees to extend this agreement for an additional three-year renewal period upon written election.",Renewal Term,Medium,long_renewal_term,Three-year renewal period
+R060,"Customer shall reimburse pre-approved costs plus a 2.5% monthly late fee on amounts unpaid after sixty days.",Expenses,Medium,high_late_fee,Late fee in expenses clause
+R061,"Both parties acknowledge that disputes may proceed to binding arbitration in Singapore if mediation fails.",Arbitration,Medium,binding_arbitration,Arbitration after mediation
+R062,"Provider warrants that the software will conform materially to specifications for ninety days and may replace defective units in its sole discretion.",Warranties,Medium,sole_discretion,Warranty remedy discretion
+R063,"The buyer receives a non-exclusive, perpetual internal-use license to the delivered source scripts.",Licenses,Medium,perpetual_irrevocable,Perpetual internal-use license
+R064,"Supplier shall indemnify and hold harmless Buyer for bodily injury directly resulting from Supplier's negligence.",Indemnification,Medium,broad_indemnity,Hold-harmless indemnity for negligence
+R065,"Provider reserves the right to revoke trial accounts without notice during scheduled maintenance windows.",Termination,Medium,without_notice,Trial account termination without notice
+R066,"Any change in ownership exceeding fifty percent requires prior approval of the lender under the Change Of Control clause.",Change Of Control,Medium,,Lender consent on CoC
+R067,"Vendor shall offer Customer Most Favored Nation pricing on core subscriptions purchased during Year 2.",Most Favored Nation,Medium,,Time-limited MFN pricing
+R068,"Customer shall be the exclusive distributor for the designated product line across the country for twelve months.",Exclusivity,Medium,,Country exclusivity for one year
+R069,"Either party may terminate the non-core advisory schedule without cause upon forty-five days written notice.",Termination For Convenience,Medium,without_cause,45-day termination without cause
+R070,"Neither party shall assign its obligations without consent, provided consent shall not be unreasonably withheld.",Anti-Assignment,Medium,,Reasonableness-qualified assignment
+R071,"Upon expiration, the license may be extended for successive four-year renewal terms by mutual letter.",Renewal Term,Medium,long_renewal_term,Long renewal term (mutual)
+R072,"Supplier's total aggregate liability is limited to fees paid, except for direct breaches covered by indemnification.",Indemnification,Medium,liability_cap_present,Capped indemnity carve-out (borderline)
+R073,"Provider may charge a late fee of 20% per annum on undisputed overdue balances.",Fees,Medium,high_late_fee,Annual late fee > 18%
+R074,"Notice of non-renewal must be delivered at least 150 days before the anniversary date.",Renewal Term,Medium,long_notice_window,150-day notice window
+R075,"All changes to the scope of work require mutual agreement, except emergency security patches which Vendor may apply unilaterally.",Amendments,Medium,unilateral,Emergency unilateral patch right
+R076,"The Licensee waives the right to withhold undisputed invoice amounts pending unrelated feature requests.",Waivers,Medium,waiver_clause,Narrow payment withholding waiver
+R077,"If Client fails to supply required data, Vendor may reschedule milestones at any time following written email notice.",Term,Medium,at_any_time,Rescheduling flexibility
+R078,"Both parties agree that each party may terminate its obligations upon sixty days notice for convenience.",Termination For Convenience,Medium,mutual_balance,Balanced termination for convenience
+R079,"Developer shall not compete in the exact same payroll software niche within the same city for six months.",Non-Compete,Medium,,Narrow geographic non-compete
+R080,"All custom reports generated exclusively for Client shall be transferred under IP Ownership Assignment upon final settlement.",IP Ownership Assignment,Medium,,Custom report IP transfer
+R081,"A fixed sum of two thousand dollars in liquidated damages applies for unauthorized removal of loaned hardware.",Insurance,Medium,liquidated_damages,Equipment loss liquidated damages
+R082,"The Company may adjust service tiers at any time provided existing paid terms remain unchanged.",Modifications,Medium,at_any_time,Tier adjustment with grandfathering
+R083,"Customer consents to binding arbitration for billing disputes under ten thousand dollars.",Dispute Resolution,Medium,binding_arbitration,Small-claims binding arbitration
+R084,"Supplier grants an irrevocable license to use the embedded open-source utility solely with the delivered hardware.",Licenses,Medium,perpetual_irrevocable,Embedded irrevocable license
+R085,"Each party agrees to keep the other party's confidential information secret for three years.",Confidentiality,Low,,Mutual 3-year confidentiality (Appendix A style)
+R086,"This Agreement shall be governed by the laws of the State of Delaware.",Governing Law,Low,,Standard Delaware governing law (Appendix A style)
+R087,"The meeting notes will be shared after the call.",General / Unclassified,Low,,Non-legal text (Appendix A style)
+R088,"All notices under this Agreement shall be in writing and sent by registered mail or confirmed email to the addresses listed below.",Notices,Low,,Standard notices clause
+R089,"If any provision of this Agreement is held invalid or unenforceable, the remaining provisions shall continue in full force and effect.",Severability,Low,,Standard severability boilerplate
+R090,"This Agreement may be executed in two or more counterparts, each of which shall be deemed an original.",Counterparts,Low,,Standard counterparts boilerplate
+R091,"The headings in this Agreement are for convenience of reference only and shall not affect interpretation.",Headings,Low,,Standard headings clause
+R092,"This Agreement constitutes the entire understanding between the parties and supersedes all prior negotiations.",Entire Agreements,Low,,Standard integration clause
+R093,"Amendments to this Agreement shall be valid only if made in writing and signed by authorized representatives of both parties.",Amendments,Low,,Mutual written amendments clause
+R094,"The parties are independent contractors, and nothing herein creates an employment or partnership relationship.",Independent Contractors,Low,,Independent contractor status
+R095,"Neither party shall be liable for delays caused by natural disasters, war, or other events beyond its reasonable control.",Force Majeure,Low,,Balanced force majeure
+R096,"Each party shall comply with all applicable local laws and regulations while performing its obligations.",Compliance With Laws,Low,,Compliance with laws
+R097,"Client shall pay undisputed invoices within thirty days of receipt by bank transfer in US dollars.",Payments,Low,,Standard net-30 payment clause
+R098,"Each party shall bear its own taxes imposed by applicable taxing authorities on amounts received under this Agreement.",Taxes,Low,,Standard tax allocation
+R099,"Reimbursable travel expenses require prior written approval from Client and original itemized receipts.",Expenses,Low,,Standard expense reimbursement
+R100,"Provider shall maintain commercial general liability insurance of at least one million dollars during the term.",Insurance,Low,,Standard insurance requirement
+R101,"Each party represents that it has full corporate power and authority to enter into and perform this Agreement.",Representations,Low,,Standard authority representation
+R102,"The initial term of this Agreement is twelve months beginning on the Effective Date.",Term,Low,,Simple 12-month initial term
+R103,"The confidentiality and payment sections shall survive expiration or termination of this Agreement.",Survival,Low,,Standard survival clause
+R104,"Neither party may issue a press release using the other party's logo without prior written permission.",Publicity,Low,,Standard publicity restriction
+R105,"Company shall maintain accurate billing records for a period of three years following each invoice.",Records,Low,,Standard recordkeeping
+R106,"Capitalized terms used herein shall have the meanings assigned to them in Schedule A.",Definitions,Low,,Standard definitions reference
+R107,"Total aggregate liability of either party under this Agreement shall not exceed the fees paid in the preceding twelve months.",Limitation Of Liability,Low,liability_cap_present,Balanced 12-month liability cap
+R108,"This Agreement shall be governed by and construed in accordance with the laws of England and Wales.",Governing Law,Low,,Standard UK governing law
+R109,"This Agreement shall be governed by the laws of the Islamic Republic of Pakistan.",Governing Law,Low,,Local governing law
+R110,"Each party agrees to negotiate in good faith for thirty days before escalating any disagreement.",Dispute Resolution,Low,,Informal good-faith escalation
+R111,"Late payments shall incur a modest late fee of 1% per month after a fifteen-day grace period.",Payments,Low,,Late fee below 1.5% threshold
+R112,"Either party may terminate this Agreement upon thirty days written notice if the other party fails to cure a material breach.",Termination,Low,,Balanced breach termination
+R113,"The agreement expires naturally after one year unless both parties sign a written extension.",Renewal Term,Low,,No auto-renewal; explicit opt-in
+R114,"Neither party shall transfer this Agreement to a third party without written notice and mutual agreement.",Anti-Assignment,Low,mutual_balance,Balanced anti-assignment (borderline)
+R115,"The parties agree to hold quarterly business reviews to discuss service metrics and upcoming roadmap items.",General / Unclassified,Low,,Operational review sentence
+R116,"Both parties shall protect Confidential Information using at least the same degree of care used for their own similar information.",Confidential Information,Low,,Mutual care standard
+R117,"A party may assign this Agreement to its parent company upon written notice to the other party.",Assignments,Low,,Simple affiliate notice assignment
+R118,"The Customer shall pay the annual subscription fee of twelve thousand dollars upon execution.",Fees,Low,,Straightforward fee clause
+R119,"Both parties acknowledge that prior email drafts are superseded by this signed document.",Entire Agreements,Low,,Plain integration clause
+R120,"Either party may update its notice mailing address by sending a written email to the other party.",Notices,Low,,Address update notice
+R121,"Supplier's liability shall not exceed total fees paid during the prior six months.",Limitation Of Liability,Low,liability_cap_present,Capped 6-month liability
+R122,"Each party may renew this contract for a single one-year term by giving 30 days written notice.",Renewal Term,Low,mutual_balance,Short mutual opt-in renewal
+R123,"The deliverables include a user manual, deployment checklist, and three training sessions.",General / Unclassified,Low,,Deliverables list
+R124,"Courts located in Islamabad shall have non-exclusive jurisdiction over disputes arising hereunder.",Jurisdiction,Low,,Non-exclusive court jurisdiction
+R125,"Each party waives nothing by granting a temporary delay in enforcing a single invoice deadline.",Waivers,Low,,Anti-waiver protection (borderline vs waiver wording)

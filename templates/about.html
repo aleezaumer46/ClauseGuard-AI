@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}About &amp; Methodology — ClauseGuard{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>About ClauseGuard &amp; Methodology</h1>
+    <p>
+      Complete transparency into datasets, licences, models, the frozen risk-scoring rubric,
+      explanation templates, privacy guarantees, and honest limitations.
+    </p>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>Not Legal Advice:</strong> {{ disclaimer_full }}
+  </div>
+
+  <section class="card">
+    <h2>Datasets, Licences &amp; Attribution</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Dataset</th><th>Task</th><th>Licence</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LEDGAR (LexGLUE)</strong></td>
+            <td>Multi-class legal provision classification</td>
+            <td>CC BY 4.0 (verify on download page)</td>
+            <td><a href="https://huggingface.co/datasets/coastalcph/lex_glue" target="_blank" rel="noopener">coastalcph/lex_glue (ledgar)</a></td>
+          </tr>
+          <tr>
+            <td><strong>CUAD v1</strong> (The Atticus Project, Inc.)</td>
+            <td>Extractive QA on 12 risk categories</td>
+            <td><strong>CC BY 4.0</strong> (attribution required)</td>
+            <td><a href="https://www.atticusprojectai.org/cuad" target="_blank" rel="noopener">atticusprojectai.org/cuad</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:10px 0 0;">
+      <strong>Explicit CUAD label mapping:</strong> Section 5.3 category <em>Limitation Of Liability</em>
+      maps explicitly to CUAD v1's official label <code>Cap On Liability</code>, and <em>IP Ownership Assignment</em>
+      matches CUAD v1's case variant <code>Ip Ownership Assignment</code>.
+      <em>Indemnification</em> is not part of CUAD v1's official 41-label schema (verified directly in
+      <code>data/raw/cuad/test.json</code>), so it is excluded from the CUAD gold-span denominator (reported as N/A)
+      while remaining active in the runtime checklist via heuristic/keyword check, LEDGAR <code>Indemnifications</code>
+      classification, and the risk rubric.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Frozen Transparent Risk Rubric (<code>{{ rubric.version }}</code>)</h2>
+    <p class="muted" style="margin-top:-4px;">
+      Risk is <strong>not</strong> a model-learned legal gold label. Score thresholds:
+      <strong>Low</strong> = {{ rubric.thresholds.Low }} &bull;
+      <strong>Medium</strong> = {{ rubric.thresholds.Medium }} &bull;
+      <strong>High</strong> = {{ rubric.thresholds.High }}.
+    </p>
+    <p style="font-size:0.9rem;color:var(--text-secondary);"><strong>Contract Aggregation:</strong> {{ rubric.aggregation_rule }}</p>
+
+    <div class="grid-2">
+      <div>
+        <h3>Linguistic Risk &amp; Balance Signals</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Signal</th><th>Points</th><th>Rule</th></tr></thead>
+            <tbody>
+              {% for sig in rubric.linguistic_signals %}
+                <tr>
+                  <td><code>{{ sig.signal }}</code></td>
+                  <td><strong>{{ sig.points }}</strong></td>
+                  <td>{{ sig.description }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>Missing-Protection Checks (Contract Level)</h3>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead><tr><th>Missing Category</th><th>Points</th><th>Signal</th></tr></thead>
+            <tbody>
+              {% for mp in rubric.missing_protections %}
+                <tr>
+                  <td><strong>{{ mp.category }}</strong></td>
+                  <td>+{{ mp.points }}</td>
+                  <td><code>{{ mp.signal }}</code></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Sample Base Risk Points by Clause Type</h3>
+        <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+          <table>
+            <thead><tr><th>Provision / Category Type</th><th>Base Points</th></tr></thead>
+            <tbody>
+              {% for b in rubric.base_risk_points %}
+                <tr><td>{{ b.type }}</td><td>{{ b.points }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Honest Limitations (Section 2.3)</h2>
+      <ul style="margin:0;padding-left:18px;color:var(--text-secondary);font-size:0.92rem;">
+        <li>Training data comes from US commercial contracts (SEC EDGAR filings). Performance on Pakistani contracts, employment letters, rental agreements, and informal documents will be lower.</li>
+        <li>Risk levels come from a documented rubric, not from lawyer-labelled risk data. ClauseGuard shows its exact reasoning so a human can overrule any score.</li>
+        <li>Clause classification can confuse closely related provision types; top-3 alternatives and per-class metrics keep uncertainty visible.</li>
+        <li>Extraction can miss unusually worded clauses; "not found above threshold" does not guarantee absence.</li>
+        <li>English contracts only. {{ pdf_decision }}</li>
+        <li>This tool is not legal advice and does not replace review by a qualified lawyer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Privacy &amp; Security by Design</h2>
+      <ul style="margin:0;padding-left:18px;color:var(--text-secondary);font-size:0.92rem;">
+        <li><strong>No database, no accounts:</strong> nothing is persisted between sessions.</li>
+        <li><strong>In-memory processing only:</strong> pasted contracts and uploaded TXT/CSV files are never written to disk or logged.</li>
+        <li><strong>No external AI APIs:</strong> no OpenAI, Gemini, or hosted LLM endpoints are ever called.</li>
+        <li><strong>Neutral template explanations:</strong> every plain-English explanation comes from local static templates in <code>src/explanations.py</code>.</li>
+        <li><strong>Local only:</strong> Flask web app bound strictly to <code>http://127.0.0.1:5000</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>References</h2>
+    <ol style="margin:0;padding-left:20px;font-size:0.9rem;color:var(--text-secondary);">
+      <li>Hendrycks, D. et al. (2021). <em>CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review.</em> NeurIPS 2021 Datasets &amp; Benchmarks. arXiv:2103.06268. CC BY 4.0.</li>
+      <li>Tuggener, D. et al. (2020). <em>LEDGAR: A Large-Scale Multi-label Corpus for Text Classification of Legal Provisions in Contracts.</em> LREC 2020, 1235–1241.</li>
+      <li>Chalkidis, I. et al. (2022). <em>LexGLUE: A Benchmark Dataset for Legal Language Understanding in English.</em> ACL 2022. arXiv:2110.00976.</li>
+      <li>Chalkidis, I. et al. (2020). <em>LEGAL-BERT: The Muppets Straight Out of Law School.</em> Findings of EMNLP 2020. arXiv:2010.02559.</li>
+      <li>Rajpurkar, P. et al. (2018). <em>Know What You Don't Know: Unanswerable Questions for SQuAD.</em> ACL 2018. arXiv:1806.03822.</li>
+    </ol>
+  </section>
+{% endblock %}

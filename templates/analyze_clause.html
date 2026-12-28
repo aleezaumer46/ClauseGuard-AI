@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Analyze Clause — ClauseGuard{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Analyze a Single Clause</h1>
+    <p>
+      Paste any English legal clause (or choose one of the 6 one-click examples) to inspect its
+      predicted provision type, top-3 alternatives, transparent risk rubric score, highlighted
+      matched phrases, and neutral plain-English explanation.
+    </p>
+  </div>
+
+  <section class="card">
+    <h2>One-Click Examples</h2>
+    <div class="example-grid">
+      {% for ex in examples %}
+        <button type="button" class="example-btn" data-example="{{ ex.text }}">
+          <strong>{{ ex.title }}</strong>
+          <span>{{ ex.tag }} &bull; Click to load</span>
+        </button>
+      {% endfor %}
+    </div>
+
+    <form id="clause-form">
+      <label class="field-label" for="clause-text">Clause Text</label>
+      <textarea id="clause-text" name="text" placeholder="Paste a single contract clause here..."></textarea>
+      <div class="button-row">
+        <button type="submit" id="clause-submit" class="btn btn-primary">Analyze Clause</button>
+        <button type="button" id="clause-clear" class="btn btn-secondary">Clear</button>
+        <span class="muted">Processed in memory only &bull; Never stored or sent anywhere</span>
+      </div>
+    </form>
+
+    <div id="clause-loading" class="loading-bar" role="status">
+      <div class="spinner"></div>
+      <span>Analyzing clause locally...</span>
+    </div>
+    <div id="clause-error" class="alert alert-error hidden" style="margin-top:14px;"></div>
+  </section>
+
+  <section id="clause-results" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="stat-label">Predicted Provision Type</div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 8px;">
+          <strong id="res-clause-type" style="font-size:1.4rem;"></strong>
+          <span id="res-clause-confidence" class="badge badge-accent" style="font-size:0.92rem;"></span>
+        </div>
+        <div class="muted" style="margin-bottom:12px;">Model: <span id="res-clause-model"></span></div>
+        <div id="res-confidence-note" class="alert alert-warning hidden" style="padding:8px 12px;font-size:0.84rem;"></div>
+        <h3 style="margin-top:12px;">Top-3 Predictions</h3>
+        <div id="res-top3"></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Transparent Rubric Risk Level</div>
+        <div style="margin:10px 0 8px;" id="res-risk-badge"></div>
+        <p id="res-base-reason" class="muted" style="margin:6px 0 12px;"></p>
+        <h3>Plain-English Explanation</h3>
+        <p id="res-clause-explanation" style="margin:0;color:var(--text-secondary);"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Clause Text with Highlighted Risk Signals</h2>
+      <p class="muted" style="margin-top:-4px;margin-bottom:10px;">
+        Exact character-offset highlights in original text:
+        <mark class="sig-risk">risk signal</mark> &nbsp;
+        <mark class="sig-mitigate">mitigating balance signal</mark>
+      </p>
+      <div id="res-clause-highlight" class="highlight-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fired Rubric Signals (Evidence Breakdown)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Matched Phrase</th>
+              <th>Points</th>
+              <th>Plain-English Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="res-signals-body"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin:10px 0 0;">
+        Risk levels are computed from the frozen documented rubric (not a model-learned legal judgment)
+        so you can inspect and overrule any score.
+      </p>
+    </div>
+  </section>
+{% endblock %}

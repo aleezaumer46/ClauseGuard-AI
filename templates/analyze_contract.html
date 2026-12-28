@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Analyze Contract — ClauseGuard{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Analyze a Full Contract</h1>
+    <p>
+      Paste a full English commercial contract or upload a UTF-8 <code>.txt</code> file (max {{ max_upload_mb }} MB).
+      ClauseGuard segments it into clauses with exact character offsets, classifies and scores every clause,
+      checks all 12 CUAD risk categories, and generates downloadable JSON, CSV, and printable HTML reports.
+    </p>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Phase 1 Input Format Note:</strong> {{ pdf_decision }}
+  </div>
+
+  <section class="card">
+    <form id="contract-form">
+      <label class="field-label" for="contract-text">Paste Contract Text</label>
+      <textarea id="contract-text" name="text" style="min-height:200px;" placeholder="Paste full contract text here..."></textarea>
+
+      <div class="file-row">
+        <div>
+          <label class="field-label" for="contract-file" style="margin-bottom:4px;">Or Upload UTF-8 <code>.txt</code> File</label>
+          <input type="file" id="contract-file" name="file" accept=".txt,text/plain">
+        </div>
+        <div class="muted">Max {{ max_upload_mb }} MB &bull; Processed in memory only</div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit" id="contract-submit" class="btn btn-primary">Analyze Contract</button>
+        <button type="button" id="load-sample-contract" class="btn btn-secondary">Load Sample Contract</button>
+        <button type="button" id="contract-clear" class="btn btn-secondary">Clear</button>
+      </div>
+    </form>
+
+    <script type="application/json" id="sample-contract-data">{{ sample_contract | tojson }}</script>
+
+    <div id="contract-loading" class="loading-bar" role="status">
+      <div class="spinner"></div>
+      <span>Segmenting clauses, classifying provisions, and extracting 12 CUAD categories locally...</span>
+    </div>
+    <div id="contract-error" class="alert alert-error hidden" style="margin-top:14px;"></div>
+  </section>
+
+  <section id="contract-results" class="hidden">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;">Contract Risk Summary</h2>
+          <div id="c-models-note" class="muted"></div>
+        </div>
+        <div id="c-risk-badge"></div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat-card">
+          <div class="stat-label">Total Clauses</div>
+          <div class="stat-value" id="c-total-clauses">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">High-Risk Clauses</div>
+          <div class="stat-value" style="color:var(--risk-high-fg);" id="c-count-high">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Medium / Low Clauses</div>
+          <div class="stat-value"><span style="color:var(--risk-med-fg);" id="c-count-med">0</span> / <span style="color:var(--risk-low-fg);" id="c-count-low">0</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">CUAD Categories Found</div>
+          <div class="stat-value" id="c-found-cats">0 / 12</div>
+        </div>
+      </div>
+
+      <h3>Top Reasons Driving Overall Contract Risk</h3>
+      <ul id="c-top-reasons" style="margin:4px 0 16px;padding-left:20px;color:var(--text-secondary);"></ul>
+
+      <div class="button-row" style="border-top:1px solid var(--border);padding-top:14px;">
+        <strong style="font-size:0.88rem;margin-right:4px;">Export Report:</strong>
+        <button type="button" id="export-json" class="btn btn-secondary btn-sm">Download JSON</button>
+        <button type="button" id="export-csv" class="btn btn-secondary btn-sm">Download CSV</button>
+        <button type="button" id="export-html" class="btn btn-primary btn-sm">Download Printable HTML</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>12-Category Risk Checklist (CUAD Scope)</h2>
+      <p class="muted" style="margin-top:-4px;margin-bottom:12px;">
+        "Not found above threshold" means the extraction method did not locate the category above its confidence threshold; it does not prove absolute absence.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Score</th>
+              <th>Extracted Evidence Span (Exact Offsets)</th>
+            </tr>
+          </thead>
+          <tbody id="c-categories-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Clause-by-Clause Breakdown</h2>
+      <div class="table-wrap">
+        <table class="clauses-table">
+          <thead>
+            <tr>
+              <th style="width:4%;">#</th>
+              <th style="width:15%;">Heading</th>
+              <th style="width:13%;">Type &amp; Conf.</th>
+              <th style="width:13%;">Risk</th>
+              <th style="width:22%;">Fired Signals</th>
+              <th style="width:33%;">Plain-English Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="c-clauses-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

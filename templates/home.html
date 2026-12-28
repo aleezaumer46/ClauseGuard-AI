@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}ClauseGuard — Dashboard{% endblock %}
+{% block content %}
+  {% if error %}
+    <div class="alert alert-error"><strong>Notice:</strong> {{ error }}</div>
+  {% endif %}
+
+  <!-- Dashboard Header -->
+  <section class="dash-header">
+    <div>
+      <h1>Contract Risk Intelligence Dashboard</h1>
+      <p>
+        Real held-out metrics, audited corpus statistics, and instant access to local legal clause
+        classification, 12-category risk extraction, and transparent rubric scoring.
+      </p>
+    </div>
+    <div class="dash-actions">
+      <a href="{{ url_for('analyze_contract_page') }}" class="btn btn-primary">Analyze Full Contract</a>
+      <a href="{{ url_for('analyze_clause_page') }}" class="btn btn-secondary">Single Clause</a>
+      <a href="{{ url_for('bulk_page') }}" class="btn btn-secondary">Bulk Upload</a>
+    </div>
+  </section>
+
+  <!-- Executive KPI Row (100% real data from results/ JSON files) -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Classifier Macro F1</span>
+        <span class="kpi-icon teal" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+      </div>
+      {% set clf_primary = metrics.classification.get('legalbert') or metrics.classification.get('tfidf_baseline') if metrics else none %}
+      <div class="kpi-value">
+        {% if clf_primary %}{{ "%.4f"|format(clf_primary.macro_f1) }}{% else %}—{% endif %}
+      </div>
+      <div class="kpi-meta">
+        {% if clf_primary %}
+          Accuracy <strong>{{ "%.2f%%"|format(clf_primary.accuracy * 100) }}</strong> &bull; {{ clf_primary.name }}
+        {% else %}
+          Model not evaluated yet
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">CUAD Span F1</span>
+        <span class="kpi-icon blue" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+      </div>
+      {% set ext_primary = (metrics.extraction.get('legalbert_qa') or metrics.extraction.get('keyword_baseline')) if metrics else none %}
+      <div class="kpi-value">
+        {% if ext_primary %}{{ "%.4f"|format(ext_primary.overall.span_f1) }}{% else %}—{% endif %}
+      </div>
+      <div class="kpi-meta">
+        {% if ext_primary %}
+          No-Ans Acc <strong>{{ "%.2f%%"|format(ext_primary.overall.no_answer_accuracy * 100) }}</strong> &bull; {{ ext_primary.overall.categories_evaluated }} CUAD categories
+        {% else %}
+          Extraction not evaluated yet
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Rubric Accuracy</span>
+        <span class="kpi-icon amber" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">
+        {% if metrics and metrics.risk_rubric %}{{ "%.1f%%"|format(metrics.risk_rubric.accuracy * 100) }}{% else %}—{% endif %}
+      </div>
+      <div class="kpi-meta">
+        {% if metrics and metrics.risk_rubric %}
+          Signal Recall <strong>{{ "%.1f%%"|format(metrics.risk_rubric.expected_signal_recall * 100) }}</strong> &bull; Low false: <strong>{{ "%.1f%%"|format(metrics.risk_rubric.low_clause_false_signal_rate * 100) }}</strong>
+        {% else %}
+          Rubric not evaluated yet
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Audited Legal Corpus</span>
+        <span class="kpi-icon slate" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">
+        {% if audit and audit.ledgar %}{{ "{:,}".format(audit.ledgar.total_clauses) }}{% else %}—{% endif %}
+      </div>
+      <div class="kpi-meta">
+        {% if audit and audit.cuad %}
+          LEDGAR clauses &bull; <strong>{{ audit.cuad.total_contracts }}</strong> CUAD v1 contracts
+        {% else %}
+          Datasets not audited yet
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Charts Row -->
+  <section class="dash-grid-2-1">
+    <div class="card dash-card">
+      <div class="card-head">
+        <div>
+          <h2>Classification Model Comparison</h2>
+          <p class="card-sub">Locked LEDGAR test set (10,000 clauses, 100 legal provision labels)</p>
+        </div>
+        <a href="{{ url_for('performance_page') }}" class="card-link">Full metrics &rarr;</a>
+      </div>
+      {% if metrics and metrics.classification %}
+        <div id="dash-model-chart" class="svg-chart-host"></div>
+      {% else %}
+        <div class="empty-state">Evaluation not run yet. Run <code>python -m training.evaluate</code>.</div>
+      {% endif %}
+    </div>
+
+    <div class="card dash-card">
+      <div class="card-head">
+        <div>
+          <h2>Rubric Test Split</h2>
+          <p class="card-sub">Frozen rubric <code>{{ rubric_version }}</code> ({{ metrics.risk_rubric.total_clauses if metrics and metrics.risk_rubric else 0 }} clauses)</p>
+        </div>
+      </div>
+      {% if metrics and metrics.risk_rubric %}
+        <div class="donut-layout">
+          <div id="dash-rubric-donut" class="donut-host"></div>
+          <div class="donut-legend">
+            {% for lvl in ('Low', 'Medium', 'High') %}
+              {% set lv = metrics.risk_rubric.per_level[lvl] %}
+              <div class="legend-item">
+                <span class="legend-dot {{ lvl|lower }}"></span>
+                <div class="legend-info">
+                  <strong>{{ lvl }} Risk</strong>
+                  <span>{{ lv.support }} clauses &bull; F1 {{ "%.2f"|format(lv.f1) }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-state">Rubric evaluation not run yet.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Secondary Charts Row -->
+  <section class="grid-2">
+    <div class="card dash-card">
+      <div class="card-head">
+        <div>
+          <h2>CUAD v1 Extraction F1 by Category</h2>
+          <p class="card-sub">102 locked test contracts &bull; Keyword/regex baseline</p>
+        </div>
+      </div>
+      {% if dashboard and dashboard.cuad_categories %}
+        <div class="dash-bars">
+          {% for row in dashboard.cuad_categories %}
+            <div class="dash-bar-row" title="P: {{ '%.4f'|format(row.precision) }} | R: {{ '%.4f'|format(row.recall) }} | Support: {{ row.answerable }}/{{ row.total }}">
+              <div class="dash-bar-label">{{ row.category }}</div>
+              <div class="dash-bar-track">
+                <div class="dash-bar-fill {% if row.f1 < 0.65 %}amber{% else %}teal{% endif %}" style="width:{{ (row.f1 * 100)|round(1) }}%"></div>
+              </div>
+              <div class="dash-bar-val">{{ "%.2f"|format(row.f1) }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:0.79rem;">
+          Note: <em>Indemnification</em> is absent from CUAD v1's official 41-label schema (reported as N/A; covered at runtime by keyword check, LEDGAR <code>Indemnifications</code> classification, and the risk rubric).
+        </p>
+      {% else %}
+        <div class="empty-state">Extraction evaluation not run yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="card dash-card">
+      <div class="card-head">
+        <div>
+          <h2>Top-10 LEDGAR Clause Types (Train)</h2>
+          <p class="card-sub">Real class counts from 60,000 SEC EDGAR training provisions</p>
+        </div>
+      </div>
+      {% if dashboard and dashboard.top_ledgar %}
+        {% set max_cnt = dashboard.top_ledgar[0].count %}
+        <div class="dash-bars">
+          {% for row in dashboard.top_ledgar %}
+            <div class="dash-bar-row">
+              <div class="dash-bar-label">{{ row.label }}</div>
+              <div class="dash-bar-track">
+                <div class="dash-bar-fill slate" style="width:{{ ((row.count / max_cnt) * 100)|round(1) }}%"></div>
+              </div>
+              <div class="dash-bar-val">{{ "{:,}".format(row.count) }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">Dataset audit not run yet. Run <code>python -m training.audit_datasets</code>.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Quick Workflow & System Integrity Panel -->
+  <section class="dash-grid-2-1">
+    <div class="card dash-card" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2>Quick Start Workflows</h2>
+          <p class="card-sub">Choose an analysis tool — all data stays strictly in memory</p>
+        </div>
+      </div>
+      <div class="workflow-grid">
+        <a href="{{ url_for('analyze_clause_page') }}" class="workflow-tile">
+          <div class="step-num">1</div>
+          <strong>Analyze Single Clause</strong>
+          <span>6 one-click examples, top-3 predictions, highlighted risk signals &amp; plain-English explanation.</span>
+        </a>
+        <a href="{{ url_for('analyze_contract_page') }}" class="workflow-tile">
+          <div class="step-num">2</div>
+          <strong>Analyze Full Contract</strong>
+          <span>Exact-offset segmentation, 12-category CUAD checklist, clause table &amp; JSON/CSV/HTML export.</span>
+        </a>
+        <a href="{{ url_for('bulk_page') }}" class="workflow-tile">
+          <div class="step-num">3</div>
+          <strong>Bulk Batch Analysis</strong>
+          <span>Upload UTF-8 TXT/CSV (up to 5 MB, 200 contracts or 2,000 clauses) with 4 summary charts.</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card dash-card" style="margin-bottom:0;">
+      <div class="card-head">
+        <div>
+          <h2>System Integrity</h2>
+          <p class="card-sub">Live status from disk artifacts</p>
+        </div>
+      </div>
+      <ul class="integrity-list">
+        <li>
+          <span>Serving Classifier</span>
+          <span class="badge {% if classifier_ready %}badge-low{% else %}badge-medium{% endif %}">
+            {% if classifier_ready %}Loaded{% else %}Untrained{% endif %}
+          </span>
+        </li>
+        <li>
+          <span>Contract Splits Disjoint</span>
+          {% if audit and audit.cuad %}
+            <span class="badge {% if audit.cuad.splits_disjoint %}badge-low{% else %}badge-high{% endif %}">
+              {% if audit.cuad.splits_disjoint %}Verified{% else %}Check{% endif %}
+            </span>
+          {% else %}
+            <span class="badge badge-neutral">Pending</span>
+          {% endif %}
+        </li>
+        <li>
+          <span>Segmentation Check</span>
+          {% if audit and audit.cuad and audit.cuad.segmentation_check_5_test_contracts %}
+            <span class="badge badge-accent">
+              {{ audit.cuad.segmentation_check_5_test_contracts.spans_inside_single_segment }}/{{ audit.cuad.segmentation_check_5_test_contracts.gold_spans_checked }} ({{ audit.cuad.segmentation_check_5_test_contracts.containment_pct }}%)
+            </span>
+          {% else %}
+            <span class="badge badge-neutral">Pending</span>
+          {% endif %}
+        </li>
+        <li>
+          <span>External AI APIs</span>
+          <span class="badge badge-low">None (Local)</span>
+        </li>
+        <li>
+          <span>Database / Stored Text</span>
+          <span class="badge badge-low">None (In-Memory)</span>
+        </li>
+        <li>
+          <span>LegalBERT GPU Fine-Tune</span>
+          <span class="badge badge-neutral">Optional (GPU)</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  {% if metrics %}
+    <script type="application/json" id="dashboard-metrics-json">{{ metrics | tojson }}</script>
+  {% endif %}
+{% endblock %}

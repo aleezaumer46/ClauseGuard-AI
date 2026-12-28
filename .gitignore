@@ -1,0 +1,36 @@
+# Python environments
+env/
+venv/
+.venv/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Raw datasets (large; download using data/README.md instructions)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large model checkpoints (reproduce with training/ scripts; keep metadata if desired)
+models/*
+!models/.gitkeep
+!models/model_metadata.json
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment variables / secrets
+.env
+*.log
+
+# Documentation folder (excluded from GitHub per owner request)
+documentation/
